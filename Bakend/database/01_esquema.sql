@@ -286,12 +286,16 @@ create table compra (
     usuario_id       integer       not null references usuario (id),
     fecha            date          not null default mitsu.hoy_bo(),
     tipo             varchar(10)   not null default 'CONTADO' check (tipo in ('CONTADO', 'CREDITO')),  -- Tipo de compra (agregado; en una base ya instalada se crea con 08_tipo_compra.sql)
+    fecha_limite     date,         -- Fecha límite de pago de una compra a crédito (agregado; en una base ya instalada se crea con 10_fecha_limite_pago.sql)
     observacion      varchar(300),
     total            numeric(12,2) not null default 0 check (total >= 0),
     estado           varchar(10)   not null default 'REGISTRADA' check (estado in ('REGISTRADA', 'ANULADA')),
     motivo_anulacion varchar(255),
     creado_en        timestamptz   not null default now(),
-    check (estado <> 'ANULADA' or motivo_anulacion is not null)
+    check (estado <> 'ANULADA' or motivo_anulacion is not null),
+    -- Fecha límite de pago (agregado): obligatoria a crédito (hasta 90 días), vacía al contado
+    constraint compra_fecha_limite_check check ((tipo = 'CONTADO' and fecha_limite is null)
+        or (tipo = 'CREDITO' and fecha_limite between fecha and fecha + 90))
 );
 create index ix_compra_fecha on compra (fecha desc);
 

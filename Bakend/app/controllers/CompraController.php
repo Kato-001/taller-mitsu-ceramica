@@ -36,7 +36,10 @@ final class CompraController extends Controlador
         Auth::requerir('compras.gestionar');
         // Versión anterior (sin tipo de compra):
         // $d = ['proveedor_id' => entrada('proveedor_id'), 'fecha' => entrada('fecha'), 'observacion' => entrada('observacion')];
-        $d = ['proveedor_id' => entrada('proveedor_id'), 'fecha' => entrada('fecha'), 'tipo' => entrada('tipo'), 'observacion' => entrada('observacion')];
+        // Versión anterior (sin fecha límite de pago):
+        // $d = ['proveedor_id' => entrada('proveedor_id'), 'fecha' => entrada('fecha'), 'tipo' => entrada('tipo'), 'observacion' => entrada('observacion')];
+        $d = ['proveedor_id' => entrada('proveedor_id'), 'fecha' => entrada('fecha'), 'tipo' => entrada('tipo'), 'observacion' => entrada('observacion'),
+              'fecha_limite' => entrada('tipo') === 'CREDITO' ? entrada('fecha_limite') : ''];   // agregado: solo a crédito
         $items = [];
         foreach ((array) ($_POST['items'] ?? []) as $it) {
             if (!is_array($it) || ($it['material_id'] ?? '') === '') {
@@ -52,6 +55,9 @@ final class CompraController extends Controlador
             ->requerido('fecha', 'La fecha')->fecha('fecha', date('Y-m-d', strtotime('-60 days')), hoy())
             ->requerido('tipo', 'El tipo de compra')->en('tipo', array_keys(Compra::TIPOS), 'Tipo de compra no válido.')
             ->max('observacion', 300)
+            // Fecha límite de pago (agregado): obligatoria a crédito, entre la fecha de compra y 90 días después
+            ->si($d['tipo'] === 'CREDITO' && $d['fecha_limite'] === '', 'fecha_limite', 'La fecha límite de pago es obligatoria en una compra a crédito.')
+            ->fecha('fecha_limite', $d['fecha'] ?: null, $d['fecha'] ? date('Y-m-d', strtotime($d['fecha'] . ' +90 days')) : null)
             ->si(!$items, 'items', 'Agregue al menos un material.')
             ->si(count($ids) !== count(array_unique($ids)), 'items', 'Un material está repetido: júntelo en una sola fila.');
         foreach ($items as $i => $it) {
@@ -63,7 +69,9 @@ final class CompraController extends Controlador
         if ($this->intentar(function () use ($d, $items, &$id) {
             // Versión anterior (sin tipo de compra):
             // $id = Compra::registrar((int) $d['proveedor_id'], $d['fecha'], $d['observacion'], $items);
-            $id = Compra::registrar((int) $d['proveedor_id'], $d['fecha'], $d['observacion'], $items, $d['tipo']);
+            // Versión anterior (sin fecha límite de pago):
+            // $id = Compra::registrar((int) $d['proveedor_id'], $d['fecha'], $d['observacion'], $items, $d['tipo']);
+            $id = Compra::registrar((int) $d['proveedor_id'], $d['fecha'], $d['observacion'], $items, $d['tipo'], $d['fecha_limite'] ?: null);
             $c = Compra::buscar($id);
             Bitacora::registrar('CREAR', 'INVENTARIO', 'compra', $id, "Compra {$c['numero']} a {$c['proveedor']} por " . bs($c['total']));
         }, $d + ['items' => $items])) {

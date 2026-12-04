@@ -41,6 +41,10 @@ $opciones = function ($sel) use ($materiales) {
             <select class="select<?= clase_error('tipo') ?>" name="tipo" required>
                 <?php foreach (Compra::TIPOS as $k => $t): ?><option value="<?= $k ?>" <?= old('tipo', 'CONTADO') === $k ? 'selected' : '' ?>><?= e($t) ?></option><?php endforeach; ?>
             </select><?= error_campo('tipo') ?></label>
+        <!-- Fecha límite de pago (agregado): solo se muestra y se pide si la compra es a crédito -->
+        <label class="field" id="campo-fecha-limite"<?= old('tipo', 'CONTADO') === 'CREDITO' ? '' : ' hidden' ?>><span>Fecha límite de pago *</span>
+            <input class="input<?= clase_error('fecha_limite') ?>" type="date" name="fecha_limite" value="<?= e(old('fecha_limite', date('Y-m-d', strtotime('+30 days')))) ?>" min="<?= date('Y-m-d', strtotime('-60 days')) ?>">
+            <?= error_campo('fecha_limite') ?: '<small>Hasta 90 días después de la fecha de compra.</small>' ?></label>
         <label class="field"><span>Observación</span>
             <input class="input" name="observacion" value="<?= e(old('observacion')) ?>" maxlength="300" placeholder="Ej. Factura 1234"></label>
     </div>

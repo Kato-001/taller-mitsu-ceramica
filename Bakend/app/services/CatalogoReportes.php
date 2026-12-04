@@ -86,6 +86,7 @@ final class CatalogoReportes
                     'proveedor' => ['Proveedor', 'p.nombre', 'opcion'],
                     'ciudad'    => ['Ciudad', 'p.ciudad', 'opcion'],
                     'tipo'      => ['Tipo', 'k.tipo', 'opcion'],
+                    'limite'    => ['Pagar hasta', 'k.fecha_limite', 'fecha'],   // agregado: fecha límite de pago
                     'usuario'   => ['Registró', self::persona('u'), 'opcion'],
                     'items'     => ['Ítems', '(select count(*) from detalle_compra d where d.compra_id = k.id)', 'numero', true],
                     'total'     => ['Total', 'k.total', 'dinero', true],

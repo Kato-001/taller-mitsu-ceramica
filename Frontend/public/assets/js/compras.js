@@ -34,4 +34,19 @@
     }
   });
   recalcular();
+
+  // Fecha límite de pago (agregado): se muestra solo en las compras a crédito
+  const tipo = form.querySelector('[name=tipo]');
+  const campoLimite = document.getElementById('campo-fecha-limite');
+  if (tipo && campoLimite) {
+    const limite = campoLimite.querySelector('input');
+    const mostrar = () => {
+      const credito = tipo.value === 'CREDITO';
+      campoLimite.hidden = !credito;
+      limite.required = credito;
+      limite.disabled = !credito;   // al contado no se envía
+    };
+    tipo.addEventListener('change', mostrar);
+    mostrar();
+  }
 })();

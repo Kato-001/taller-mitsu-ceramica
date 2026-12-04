@@ -50,6 +50,9 @@ $titulo = 'Compra ' . $c['numero'];
         <div class="kv-list">
             <div class="kv"><span>Proveedor</span><strong><?= e($c['proveedor']) ?></strong></div>
             <div class="kv"><span>Tipo de compra</span><strong><?= e(Compra::TIPOS[$c['tipo']] ?? $c['tipo']) ?></strong></div><!-- agregado -->
+            <?php if ($c['tipo'] === 'CREDITO'): ?><!-- agregado: fecha límite de pago -->
+                <div class="kv"><span>Fecha límite de pago</span><strong><?= e(fecha($c['fecha_limite'])) ?> <?= Compra::vencida($c) ? badge('Vencida', 'badge-danger') : '' ?></strong></div>
+            <?php endif; ?>
 
             <div class="kv"><span>NIT</span><strong class="mono"><?= e($c['nit'] ?: '—') ?></strong></div>
             <div class="kv"><span>Ciudad</span><strong><?= e($c['ciudad']) ?></strong></div>

@@ -40,7 +40,10 @@ $titulo = 'Compras';
                     <td class="mono"><a href="<?= e(url('/compras/ver', ['id' => $c['id']])) ?>"><?= e($c['numero']) ?></a></td>
                     <td><?= e(fecha($c['fecha'])) ?></td>
                     <td><?= e($c['proveedor']) ?><div class="faint" style="font-size:12px"><?= e($c['usuario']) ?></div></td>
-                    <td><?= e(Compra::TIPOS[$c['tipo']] ?? $c['tipo']) ?></td><!-- agregado: tipo de compra -->
+                    <!-- Versión anterior (sin fecha límite): <td>< ?= e(Compra::TIPOS[$c['tipo']] ?? $c['tipo']) ?></td> -->
+                    <td><?= e(Compra::TIPOS[$c['tipo']] ?? $c['tipo']) ?><!-- agregado: tipo de compra -->
+                        <?php if ($c['fecha_limite']): ?><div class="faint" style="font-size:12px">Pagar hasta <?= e(fecha($c['fecha_limite'])) ?></div><?php endif; ?><!-- agregado: fecha límite -->
+                        <?= Compra::vencida($c) ? badge('Vencida', 'badge-danger') : '' ?></td>
                     <td><?= (int) $c['items'] ?></td>
                     <td style="text-align:right" class="mono"><strong><?= bs($c['total']) ?></strong></td>
                     <td><?= badge_estado_op($c['estado']) ?></td>

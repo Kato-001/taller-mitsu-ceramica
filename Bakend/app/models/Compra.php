@@ -57,6 +57,7 @@ final class Compra
     /**
      * @param array $items [['material_id'=>, 'cantidad'=>, 'costo'=>], …]
      * @param string $tipo tipo de compra: CONTADO o CREDITO (agregado)
+     * @param ?string $fechaLimite fecha límite de pago, solo a crédito (agregado)
      */
     // Versión anterior (sin tipo de compra):
     // public static function registrar(int $proveedorId, string $fecha, string $observacion, array $items): int
@@ -66,12 +67,27 @@ final class Compra
     //         ['u' => Auth::id(), 'p' => $proveedorId, 'f' => $fecha, 'o' => $observacion, 'i' => json_encode(array_values($items))]
     //     ));
     // }
-    public static function registrar(int $proveedorId, string $fecha, string $observacion, array $items, string $tipo = 'CONTADO'): int
+    // Versión anterior (sin fecha límite de pago):
+    // public static function registrar(int $proveedorId, string $fecha, string $observacion, array $items, string $tipo = 'CONTADO'): int
+    // {
+    //     return (int) Auth::transaccion(fn() => Database::valor(
+    //         'select mitsu.fn_registrar_compra(:u, :p, cast(:f as date), :o, cast(:i as jsonb), :t)',
+    //         ['u' => Auth::id(), 'p' => $proveedorId, 'f' => $fecha, 'o' => $observacion, 'i' => json_encode(array_values($items)), 't' => $tipo]
+    //     ));
+    // }
+    public static function registrar(int $proveedorId, string $fecha, string $observacion, array $items, string $tipo = 'CONTADO', ?string $fechaLimite = null): int
     {
         return (int) Auth::transaccion(fn() => Database::valor(
-            'select mitsu.fn_registrar_compra(:u, :p, cast(:f as date), :o, cast(:i as jsonb), :t)',
-            ['u' => Auth::id(), 'p' => $proveedorId, 'f' => $fecha, 'o' => $observacion, 'i' => json_encode(array_values($items)), 't' => $tipo]
+            'select mitsu.fn_registrar_compra(:u, :p, cast(:f as date), :o, cast(:i as jsonb), :t, cast(:fl as date))',
+            ['u' => Auth::id(), 'p' => $proveedorId, 'f' => $fecha, 'o' => $observacion, 'i' => json_encode(array_values($items)), 't' => $tipo,
+             'fl' => $tipo === 'CREDITO' ? $fechaLimite : null]
         ));
+    }
+
+    /** Una compra a crédito está vencida si pasó su fecha límite y no fue anulada (agregado). */
+    public static function vencida(array $c): bool
+    {
+        return $c['tipo'] === 'CREDITO' && $c['estado'] === 'REGISTRADA' && !empty($c['fecha_limite']) && $c['fecha_limite'] < hoy();
     }
 
     public static function anular(int $id, string $motivo): void

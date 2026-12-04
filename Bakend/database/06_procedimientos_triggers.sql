@@ -112,12 +112,17 @@ end $$;
 -- PA3 · Registrar una compra: suma stock y recalcula el costo promedio (CU15)
 -- p_items: [{"material_id": 1, "cantidad": 50, "costo": 6.5}, ...]
 -- p_tipo:  tipo de compra, CONTADO o CREDITO (agregado)
+-- p_fecha_limite: fecha límite de pago, solo a crédito (agregado)
 -- ---------------------------------------------------------------------
 -- Versión anterior (sin tipo de compra):
 -- create or replace function mitsu.fn_registrar_compra(
 --     p_usuario integer, p_proveedor integer, p_fecha date, p_observacion text, p_items jsonb)
+-- Versión anterior (sin fecha límite de pago):
+-- create or replace function mitsu.fn_registrar_compra(
+--     p_usuario integer, p_proveedor integer, p_fecha date, p_observacion text, p_items jsonb, p_tipo text default 'CONTADO')
 create or replace function mitsu.fn_registrar_compra(
-    p_usuario integer, p_proveedor integer, p_fecha date, p_observacion text, p_items jsonb, p_tipo text default 'CONTADO')
+    p_usuario integer, p_proveedor integer, p_fecha date, p_observacion text, p_items jsonb,
+    p_tipo text default 'CONTADO', p_fecha_limite date default null)
 returns integer
 language plpgsql
 set search_path = mitsu, public
@@ -142,12 +147,23 @@ begin
         raise exception 'El tipo de compra debe ser CONTADO o CREDITO.';
     end if;
 
+    -- Fecha límite de pago (agregado)
+    if p_tipo = 'CREDITO' and (p_fecha_limite is null or p_fecha_limite < p_fecha or p_fecha_limite > p_fecha + 90) then
+        raise exception 'La fecha límite de pago debe estar entre la fecha de la compra y 90 días después.';
+    end if;
+
     -- Versión anterior (sin tipo de compra):
     -- insert into compra (proveedor_id, usuario_id, fecha, observacion)
     -- values (p_proveedor, p_usuario, p_fecha, nullif(trim(coalesce(p_observacion, '')), ''))
     -- returning id, numero into v_compra, v_numero;
-    insert into compra (proveedor_id, usuario_id, fecha, tipo, observacion)
-    values (p_proveedor, p_usuario, p_fecha, p_tipo, nullif(trim(coalesce(p_observacion, '')), ''))
+    -- Versión anterior (sin fecha límite de pago):
+    -- insert into compra (proveedor_id, usuario_id, fecha, tipo, observacion)
+    -- values (p_proveedor, p_usuario, p_fecha, p_tipo, nullif(trim(coalesce(p_observacion, '')), ''))
+    -- returning id, numero into v_compra, v_numero;
+    insert into compra (proveedor_id, usuario_id, fecha, tipo, fecha_limite, observacion)
+    values (p_proveedor, p_usuario, p_fecha, p_tipo,
+            case when p_tipo = 'CREDITO' then p_fecha_limite end,   -- al contado no lleva fecha límite
+            nullif(trim(coalesce(p_observacion, '')), ''))
     returning id, numero into v_compra, v_numero;
 
     for v_item in
