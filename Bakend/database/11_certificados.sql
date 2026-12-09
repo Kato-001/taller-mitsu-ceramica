@@ -1,11 +1,11 @@
 -- =====================================================================
--- 10 · CU27 · Certificados de finalización de taller (esquema mitsu)
+-- 11 · CU27 · Certificados de finalización de taller (esquema mitsu)
 -- ---------------------------------------------------------------------
 -- Agrega configuración, permiso, secuencia, tabla, índice único parcial,
 -- trigger de reglas, funciones PL/pgSQL, privilegios para mitsu_app y RLS.
 -- Se puede ejecutar más de una vez sin alterar datos existentes.
 --
---   php Bakend/database/ejecutar.php 10_certificados.sql
+--   php Bakend/database/ejecutar.php 11_certificados.sql
 -- =====================================================================
 
 set search_path = mitsu, extensions, public;

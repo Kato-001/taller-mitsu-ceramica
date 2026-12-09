@@ -135,6 +135,9 @@ php Bakend/database/ejecutar.php 08_tipo_compra.sql
 # Ciclo IV (reportes guardados, calificaciones y permisos): ejecutar siempre, al final
 php Bakend/database/ejecutar.php 09_reportes_calificaciones.sql
 
+# Fecha límite de pago (compras a crédito) y CU27 certificados
+php Bakend/database/ejecutar.php 10_fecha_limite_pago.sql 11_certificados.sql
+
 # Levantar el sistema
 php -S localhost:8000 router.php
 ```
