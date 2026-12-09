@@ -12,6 +12,7 @@ $menu = [
     'Mi espacio' => [
         ['/portal', 'Inicio', 'inicio', 'portal.alumno'],
         ['/portal/reservar', 'Reservar clase', 'calendario-mas', 'portal.alumno'],
+        ['/portal/certificados', 'Mis certificados', 'certificado', 'portal.alumno'],
         ['/portal/perfil', 'Mi perfil', 'cuenta', 'portal.alumno'],
         ['/tienda', 'Tienda', 'tienda', 'portal.alumno'],
         ['/mis-pedidos', 'Mis compras', 'carrito', 'portal.alumno'],
@@ -26,6 +27,7 @@ $menu = [
         ['/talleres', 'Talleres', 'paleta', 'talleres.gestionar'],
         ['/horarios', 'Horarios', 'reloj', 'talleres.gestionar'],
         ['/maestras', 'Maestras', 'usuario-ok', 'maestras.gestionar'],
+        ['/certificados', 'Certificados', 'certificado', 'certificados.gestionar'],
     ],
     'Ventas' => [
         ['/ventas/nueva', 'Vender', 'carrito', 'ventas.registrar'],
@@ -54,7 +56,7 @@ $menu = [
 $exactas = ['/pedidos', '/tienda', '/portal', '/ventas', '/clases', '/piezas', '/compras', '/materiales', '/alumnos'];
 $activo = function (string $destino) use ($ruta, $exactas): bool {
     if (in_array($destino, $exactas, true)) {
-        return $ruta === $destino || (str_starts_with($ruta, $destino . '/') && !in_array($ruta, ['/ventas/nueva', '/portal/reservar', '/portal/perfil', '/compras/nueva'], true));
+        return $ruta === $destino || (str_starts_with($ruta, $destino . '/') && !in_array($ruta, ['/ventas/nueva', '/portal/reservar', '/portal/perfil', '/portal/certificados', '/compras/nueva'], true));
     }
     return $ruta === $destino || str_starts_with($ruta, $destino . '/');
 };

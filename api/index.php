@@ -72,7 +72,13 @@ $r->get('/maestras', [MaestraController::class, 'index'])                      /
   ->post('/portal/reservar', [PortalController::class, 'guardarReserva'])
   ->post('/portal/cancelar', [PortalController::class, 'cancelar'])
   ->get('/portal/perfil', [PortalController::class, 'perfil'])
-  ->post('/portal/perfil', [PortalController::class, 'guardarPerfil']);
+  ->post('/portal/perfil', [PortalController::class, 'guardarPerfil'])
+  ->get('/certificados', [CertificadoController::class, 'index'])              // CU27
+  ->get('/portal/certificados', [CertificadoController::class, 'portal'])
+  ->post('/certificados/emitir', [CertificadoController::class, 'emitir'])
+  ->get('/certificado/ver', [CertificadoController::class, 'ver'])
+  ->get('/certificado/verificar', [CertificadoController::class, 'verificar'])
+  ->post('/certificados/anular', [CertificadoController::class, 'anular']);
 
 // --- Ciclo III · P3 Inventario y compras · P4 Ventas y caja ------------
 $r->get('/materiales', [InventarioController::class, 'materiales'])            // CU13

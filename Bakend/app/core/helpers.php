@@ -250,6 +250,9 @@ const ESTADOS = [
     'PENDIENTE'  => ['Pendiente', 'badge-warn'],
     'APROBADO'   => ['Aprobado', 'badge-ok'],
     'RECHAZADO'  => ['Rechazado', 'badge-danger'],
+    // Certificados
+    'VIGENTE'    => ['Vigente', 'badge-ok'],
+    'ANULADO'    => ['Anulado', 'badge-danger'],
 ];
 
 function badge_estado_op(string $codigo): string

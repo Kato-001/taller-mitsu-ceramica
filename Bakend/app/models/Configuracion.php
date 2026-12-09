@@ -9,8 +9,9 @@ final class Configuracion
 {
     /** Reglas de validación de los parámetros numéricos: clave => [mín, máx]. */
     public const REGLAS = [
-        'HORAS_CANCELACION'  => [0, 72],
-        'SEMANAS_CALENDARIO' => [1, 12],
+        'HORAS_CANCELACION'      => [0, 72],
+        'SEMANAS_CALENDARIO'     => [1, 12],
+        'MIN_CLASES_CERTIFICADO' => [1, 50],
     ];
 
     /** Tablas de catálogo editables desde la pantalla de configuración. */
